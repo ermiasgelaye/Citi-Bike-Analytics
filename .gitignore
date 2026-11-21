@@ -12,3 +12,6 @@ node_modules/
 # Secrets
 .env
 config.py
+
+# Large raw data
+data_cleaning/raw_data/

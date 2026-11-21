@@ -1,142 +1,69 @@
 # Citi Bike Analytics
 
-### Before You Begin
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=white)
+![Tableau](https://img.shields.io/badge/Tableau-E97627?logo=tableau&logoColor=white)
+![Last commit](https://img.shields.io/github/last-commit/ermiasgelaye/Citi-Bike-Analytics)
 
-* This assignment will be saved to your Tableau Public account rather than GitHub. 
+Data preparation for a Tableau analysis of **Citi Bike Jersey City** ridership: who rides, when, from which stations, and for how long.
 
-* If you haven't already, be sure to create a Tableau Public account [here](https://public.tableau.com/s/).
+## Overview
 
-* The free tier of Tableau only lets you save to their public server. This means that each time you save your file it will be uploaded to your Tableau Public profile. 
+Citi Bike publishes monthly trip history logs on its [System Data](https://citibikenyc.com/system-data) page. Each month is a separate CSV, and the column names and formats change over time. This project merges a full year of those logs into one clean, analysis-ready dataset that Tableau can load directly.
 
-* You are able to load and continue working on the same workbook.
+| | |
+|---|---|
+| **Period** | September 2019 – August 2020 (12 months) |
+| **Trips** | 361,936 |
+| **Stations** | 52 (Jersey City) |
 
-* When you are finished with your assignment, you will turn in the URL to your Tableau Public workbook along with any additional files used for your analysis. 
+## What the cleaning does
 
-## Background
+1. Loads and concatenates the 12 monthly trip files.
+2. Renames columns to consistent `snake_case` (`tripduration` → `trip_duration`, `start station id` → `start_station_id`, …).
+3. Casts station and bike IDs to strings so Tableau treats them as dimensions, not measures.
+4. Maps gender codes `0 / 1 / 2` to `Unknown / Male / Female`.
+5. Derives rider `age` from `birth_year`.
+6. Writes the result to `data_cleaning/output/2019-2020_trip_data.csv`.
 
-![Citi-Bikes](Images/citi-bike-station-bikes.jpg)
+## Questions explored in Tableau
 
-Congratulations on your new job! As the new lead analyst for the [New York Citi Bike](https://en.wikipedia.org/wiki/Citi_Bike) Program, you are now responsible for overseeing the largest bike sharing program in the United States. In your new role, you will be expected to generate regular reports for city officials looking to publicize and improve the city program.
+- Peak riding hours in summer vs. winter
+- Most and least popular start and end stations
+- Gender breakdown of riders and how it changed over time
+- Trip duration by age group
+- Bikes most likely due for inspection, based on usage
 
-Since 2013, the Citi Bike Program has implemented a robust infrastructure for collecting data on the program's utilization. Through the team's efforts, each month bike data is collected, organized, and made public on the [Citi Bike Data](https://www.citibikenyc.com/system-data) webpage.
+## Project structure
 
-However, while the data has been regularly updated, the team has yet to implement a dashboard or sophisticated reporting process. City officials have a number of questions on the program, so your first task on the job is to build a set of data reports to provide the answers.
+```
+Citi-Bike-Analytics/
+├── data_cleaning/
+│   ├── clean_2019_2020_trip_data.ipynb   # main pipeline (Sep 2019 – Aug 2020)
+│   ├── clean_2018_trip_data.ipynb        # earlier version using 2018 NYC data
+│   └── output/
+│       └── 2019-2020_trip_data.csv       # cleaned dataset for Tableau
+└── README.md
+```
 
-## Task
+## Getting started
 
-**Your task in this assignment is to aggregate the data found in the Citi Bike Trip History Logs and find two unexpected phenomena.** 
+```bash
+git clone https://github.com/ermiasgelaye/Citi-Bike-Analytics.git
+cd Citi-Bike-Analytics/data_cleaning
+pip install pandas numpy matplotlib jupyter
+```
 
-**Design 2-5 visualizations for each discovered phenomena (4-10 total). You may work with a timespan of your choosing. Optionally, you may merge multiple datasets from different periods.** 
+1. Download the `JC-201909` to `JC-202008` trip files from the [Citi Bike trip data bucket](https://s3.amazonaws.com/tripdata/index.html) into `data_cleaning/raw_data/`.
+2. Run `clean_2019_2020_trip_data.ipynb` with `jupyter notebook`.
+3. Open `output/2019-2020_trip_data.csv` in Tableau.
 
-**The following are some questions you may wish to tackle. Do not limit yourself to these questions; they are suggestions for a starting point. Be creative!**
+The raw monthly files are not committed because of their size. The cleaned output is included, so you can go straight to step 3.
 
-* How many trips have been recorded total during the chosen period?
+## Tech stack
 
-* By what percentage has total ridership grown?
+Python · Pandas · NumPy · Jupyter · Tableau
 
-* How has the proportion of short-term customers and annual subscribers changed?
+## Author
 
-* What are the peak hours in which bikes are used during summer months?
-
-* What are the peak hours in which bikes are used during winter months?
-
-* Today, what are the top 10 stations in the city for starting a journey? (Based on data, why do you hypothesize these are the top locations?)
-
-* Today, what are the top 10 stations in the city for ending a journey? (Based on data, why?)
-
-* Today, what are the bottom 10 stations in the city for starting a journey? (Based on data, why?)
-
-* Today, what are the bottom 10 stations in the city for ending a journey (Based on data, why?)
-
-* Today, what is the gender breakdown of active participants (Male v. Female)?
-
-* How effective has gender outreach been in increasing female ridership over the timespan?
-
-* How does the average trip duration change by age?
-
-* What is the average distance in miles that a bike is ridden?
-
-* Which bikes (by ID) are most likely due for repair or inspection in the timespan?
-
-* How variable is the utilization by bike ID?
-
-**Next, as a chronic over-achiever:**
-
-* Use your visualizations (does not have to be all of them) to design a dashboard for each phenomena.
-* The dashboards should be accompanied with an analysis explaining why the phenomena may be occuring. 
-
-**City officials would also like to see one of the following visualizations:**
-
-* **Basic:** A static map that plots all bike stations with a visual indication of the most popular locations to start and end a journey with zip code data overlaid on top.
-
-* **Advanced:** A dynamic map that shows how each station's popularity changes over time (by month and year). Again, with zip code data overlaid on the map.
-
-* The map you choose should also be accompanied by a write-up unveiling any trends that were noticed during your analysis.
-
-**Finally, create your final presentation**
-
-* Create a Tableau story that brings together the visualizations, requested maps, and dashboards.
-* This is what will be presented to the officials, so be sure to make it professional, logical, and visually appealing. 
-
-## Considerations
-
-Remember, the people reading your analysis will **NOT** be data analysts. Your audience will be city officials, public administrators, and heads of New York City departments. Your data and analysis needs to be presented in a way that is focused, concise, easy-to-understand, and visually compelling. Your visualizations should be colorful enough to be included in press releases, and your analysis should be thoughtful enough for dictating programmatic changes. 
-
-## Submission 
-
-Your final submission should include:
-
-* A link to your Tableau Public workbook that includes: 
-  * 4-10 Total "Phenomenon" Visualizations 
-  * 2 Dashboards
-  * 1 City Official Map
-  * 1 Story 
-* A text or markdown file with your analysis on the phenomenons you uncovered from the data.
-
-## Sharing Your Work
-In order to share your work, we are asking that you will save your workbook as a .twbx file so that your TA's can grade them.
-
-To save your workbook as a .twbx file, you will just need to select "Save As..." from the "File" dropdown. Then, select the .twbx option.
-
-## Assessment
-
-Your final product will be assessed on the following metrics:
-
-* Analytic Rigor
-
-* Readability
-
-* Visual Attraction
-
-
-## Hints
-
-* You may need to get creative in how you combine each of the CSV files. Don't just assume Tableau is the right tool for the job. At this point, you have a wealth of technical skills and research abilities. Dig for an approach that works and just go with it.
-
-* Don't just assume the CSV format hasn't changed since 2013. Subtle changes to the formats in any of your columns can blockade your analysis. Ensure your data is consistent and clean throughout your analysis. (Hint: Start and End Time change at some point in the history logs).
-
-* Consider building your visualizations with small extracts of the data (i.e. single files) before attempting to import the whole thing. What you will find is that importing all 20+ million records of data will create performance issues quickly. Welcome to "Big Data."
-
-* While utilizing all of the data may seem like a nice power play, consider the time-course in making your analysis. Is data from 2013 the most relevant for making bike replacement decisions today? Probably not. Don't let overwhelming data fool you. Ground your analysis in common sense.
-
-* Remember, data alone doesn't "answer" anything. You will need to accompany your data visualizations with clear and directed answers and analysis.
-
-* As is often the case, your clients are asking for a LOT of answers. Be considerate about their need-to-know and the importance of not "cramming in everything". Of course, answer each question, but do so in a way that is organized and presentable.
-
-* Since this is a project for the city, spend the appropriate time thinking through decisions on color schemes, fonts, and visual story-telling. The Citi Bike program has a clear visual footprint. As a suggestion, look for ways to have your data visualizations match their aesthetic tones.
-
-* Pay attention to labels. What exactly is "time duration"? What's the value of "age of birth"? You will almost certainly need calculated fields to get what you need.
-
-* Keep a close eye for obvious outliers or false data. Not everyone who signs up for the program is answering honestly.
-
-* In answering the question of "why" a phenomenon is occurring, consider adding other pieces of information on socioeconomic or other geographic data. Tableau has a map "layer" feature that you may find handy.
-
-* Don't be afraid to manipulate your data and play with settings in Tableau. Tableau is meant to be explored. We haven't covered all that you need -- so you will need to keep an eye out for new tricks.
-
-* Treat this as a serious endeavor! This is an opportunity to show future employers that you have what it takes to be a top-notch analyst. 
-
-* Good luck!
-
-### Copyright
-
-Data Boot Camp © 2019. All Rights Reserved.
+**Ermias Gelaye** · [Portfolio](https://ermiasgelaye.github.io) · [GitHub](https://github.com/ermiasgelaye)
